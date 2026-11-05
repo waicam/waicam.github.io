@@ -115,6 +115,16 @@ h1 {
     font-size: min(27px, 5vw);
 }
 
+.formlink {
+    color: #1A6;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.formlink:hover {
+    color: #085;
+}
+
 select {
     background-color: var(--select-color);
 
