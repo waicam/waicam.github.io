@@ -14,7 +14,7 @@ async function loadRecords() {
     for (let i = 1; i < recordsList.length; i ++) {
         let record = recordsList[i].split("\t");
 
-        assert(record.length === 8, "Detected malformed record \"" + recordsList[i] + "\" (you need to fix it in the sheet!)");
+        assert(record.length === 9, "Detected malformed record \"" + recordsList[i] + "\" (you need to fix it in the sheet!)");
 
         let institution = record[0].trim();
         let artist = record[1].trim();
@@ -22,8 +22,9 @@ async function loadRecords() {
         let year = record[3].trim();
         let medium = record[4].trim();
         let collection = record[5].trim();
-        let source = record[6].trim();
-        let status = record[7].trim();
+        let url = record[6].trim();
+        let source = record[7].trim();
+        let status = record[8].trim();
 
         if (institution === "" || artist === "" || work === "") {
             continue;
@@ -42,6 +43,7 @@ async function loadRecords() {
             year,
             medium,
             collection,
+            url,
             source,
             status,
         });
