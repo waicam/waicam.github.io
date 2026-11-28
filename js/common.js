@@ -7,14 +7,15 @@ function assert(condition, message) {
 async function loadRecords() {
     let recordsResponse = await fetch("/data/data.tsv");
     let recordsText = await recordsResponse.text();
-    let recordsList = recordsText.split("\n");
+    let rawRecordsList = recordsText.split("\n");
 
     let parsedRecords = [];
 
-    for (let i = 1; i < recordsList.length; i ++) {
-        let record = recordsList[i].split("\t");
+    let usedIndex = 0;
+    for (let i = 1; i < rawRecordsList.length; i ++) {
+        let record = rawRecordsList[i].split("\t");
 
-        assert(record.length === 9, "Detected malformed record \"" + recordsList[i] + "\" (you need to fix it in the sheet!)");
+        assert(record.length === 9, "Detected malformed record \"" + rawRecordsList[i] + "\" (you need to fix it in the sheet!)");
 
         let institution = record[0].trim();
         let artist = record[1].trim();
@@ -37,6 +38,7 @@ async function loadRecords() {
         assert(record.institution || !record.collection, "Work should never have a collection but not an institution!");
 
         parsedRecords.push({
+            index: usedIndex,
             institution,
             artist,
             work,
@@ -47,6 +49,7 @@ async function loadRecords() {
             source,
             status,
         });
+        usedIndex += 1;
     }
 
     return parsedRecords;
@@ -78,69 +81,96 @@ function displayRecords(containerElement, records) {
     for (let i in records) {
         let record = records[i];
 
-        let created = document.createElement("div");
-        created.className = "displayedrecord";
+        let workInfo = createWorkInfoElement(record, false);
 
-        let workInfo = document.createElement("div");
-        workInfo.className = "workinfo";
-
-        let workTitle = document.createElement("div");
-        workTitle.className = "info_title";
-        workTitle.innerText = record.work;
-        workInfo.appendChild(workTitle);
-
-        if (record.artist) {
-            let artistElement = document.createElement("span");
-            artistElement.className = "info_artist";
-            artistElement.innerText = record.artist;
-            workInfo.appendChild(artistElement);
-        }
-
-        if (record.artist && record.year) {
-            let commaNode = document.createTextNode(", ");
-            commaNode.innerText = ", ";
-            workInfo.appendChild(commaNode);
-        }
-
-        if (record.year) {
-            let yearElement = document.createElement("span");
-            yearElement.className = "info_year";
-            yearElement.innerText = record.year;
-            workInfo.appendChild(yearElement);
-        }
-
-        workInfo.appendChild(document.createElement("br"));
-
-        if (record.medium) {
-            let mediumElement = document.createElement("span");
-            mediumElement.className = "info_medium";
-            mediumElement.innerText = record.medium;
-            workInfo.appendChild(mediumElement);
-        }
-
-        workInfo.appendChild(document.createElement("br"));
-        workInfo.appendChild(document.createElement("br"));
-
-        if (record.institution) {
-            let institutionElement = document.createElement("span");
-            institutionElement.className = "info_institution";
-            institutionElement.innerText = record.institution;
-            workInfo.appendChild(institutionElement);
-        }
-        if (record.collection) {
-            let brElement = document.createElement("br");
-            workInfo.appendChild(brElement);
-
-            let collectionElement = document.createElement("span");
-            collectionElement.className = "info_collection";
-            collectionElement.innerText = record.collection;
-            workInfo.appendChild(collectionElement);
-        }
-
-        created.appendChild(workInfo);
-
-        gridContainer.appendChild(created);
+        gridContainer.appendChild(workInfo);
     }
 
     containerElement.replaceChildren(gridContainer);
+}
+
+function createWorkInfoElement(record, isMainElement) {
+    let workInfo = document.createElement("span");
+    workInfo.className = "workinfo";
+
+    let workTitle = document.createElement("div");
+    if (isMainElement) {
+        workTitle.className = "main_title";
+    } else {
+        workTitle.className = "info_title";
+    }
+    workTitle.innerText = record.work;
+    workInfo.appendChild(workTitle);
+
+    if (record.artist) {
+        let artistElement = document.createElement("span");
+        artistElement.className = "info_artist";
+        artistElement.innerText = record.artist;
+        workInfo.appendChild(artistElement);
+    }
+
+    if (record.artist && record.year) {
+        let commaNode = document.createTextNode(", ");
+        commaNode.innerText = ", ";
+        workInfo.appendChild(commaNode);
+    }
+
+    if (record.year) {
+        let yearElement = document.createElement("span");
+        yearElement.className = "info_year";
+        yearElement.innerText = record.year;
+        workInfo.appendChild(yearElement);
+    }
+
+    workInfo.appendChild(document.createElement("br"));
+
+    if (record.medium) {
+        let mediumElement = document.createElement("span");
+        mediumElement.className = "info_medium";
+        mediumElement.innerText = record.medium;
+        workInfo.appendChild(mediumElement);
+    }
+
+    workInfo.appendChild(document.createElement("br"));
+    workInfo.appendChild(document.createElement("br"));
+
+    if (record.institution) {
+        let institutionElement = document.createElement("span");
+        institutionElement.className = "info_institution";
+        institutionElement.innerText = record.institution;
+        workInfo.appendChild(institutionElement);
+    }
+    if (record.collection) {
+        let brElement = document.createElement("br");
+        workInfo.appendChild(brElement);
+
+        let collectionElement = document.createElement("span");
+        collectionElement.className = "info_collection";
+        collectionElement.innerText = record.collection;
+        workInfo.appendChild(collectionElement);
+    }
+
+    let wrapper = null;
+
+    if (!isMainElement) {
+        wrapper = document.createElement("a");
+        wrapper.className = "displayedrecord";
+        wrapper.href = "/work/?work_index=" + record.index;
+    } else {
+        wrapper = document.createElement("div");
+    }
+
+    wrapper.appendChild(workInfo);
+
+    return wrapper;
+}
+
+let RECORDS = null;
+
+async function getOrInitRecords() {
+    if (RECORDS === null) {
+        RECORDS = await loadRecords();
+    }
+
+    return RECORDS;
 }

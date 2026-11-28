@@ -115,9 +115,12 @@ h1 {
     font-size: min(27px, 5vw);
 }
 
+a {
+    text-decoration: none;
+}
+
 .formlink {
     color: #1A6;
-    text-decoration: none;
     font-weight: bold;
 }
 
@@ -163,6 +166,14 @@ select:focus {
 
     border: 3px solid black;
     border-radius: 7px;
+
+    display: block;
+    color: unset;
+}
+
+.displayedrecord:hover {
+    background-color: #DDD;
+    cursor: pointer;
 }
 
 .info_title {
@@ -217,4 +228,9 @@ select:focus {
     font-weight: bold;
 
     color: #FFF;
+}
+
+.main_title {
+    font-size: min(24px, 4.5vw);
+    font-weight: bold;
 }
