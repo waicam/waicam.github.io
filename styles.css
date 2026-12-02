@@ -234,3 +234,15 @@ select:focus {
     font-size: min(24px, 4.5vw);
     font-weight: bold;
 }
+
+.imglarge {
+    width: 25vw;
+    display: block;
+    margin: 0 auto;
+}
+
+.imgsmall {
+    width: 15vw;
+    display: block;
+    margin: 0 auto;
+}
