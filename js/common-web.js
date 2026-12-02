@@ -40,8 +40,15 @@ function displayRecords(containerElement, records) {
 }
 
 function createWorkInfoElement(record, isMainElement) {
-    let workInfo = document.createElement("span");
+    let workInfo = document.createElement("div");
     workInfo.className = "workinfo";
+
+    // Set up top div (for title)
+
+    let topDiv = document.createElement("div");
+    if (!isMainElement) {
+        topDiv.className = "record_top";
+    }
 
     let workTitle = document.createElement("div");
     if (isMainElement) {
@@ -50,10 +57,19 @@ function createWorkInfoElement(record, isMainElement) {
         workTitle.className = "info_title";
     }
     workTitle.innerText = record.work;
-    workInfo.appendChild(workTitle);
+    topDiv.appendChild(workTitle);
+
+    workInfo.appendChild(topDiv);
+
+    // Set up middle div (for image)
+
+    let middleDiv = document.createElement("div");
+    if (!isMainElement) {
+        middleDiv.className = "record_middle";
+    }
 
     if (record.url !== "?") {
-        workInfo.appendChild(document.createElement("br"));
+        middleDiv.appendChild(document.createElement("br"));
 
         let imgElement = document.createElement("img");
         if (isMainElement) {
@@ -63,59 +79,70 @@ function createWorkInfoElement(record, isMainElement) {
             imgElement.src = "/imgs/content/" + record.index + "-small.jpeg";
             imgElement.className = "imgsmall";
         }
-        workInfo.appendChild(imgElement);
+        middleDiv.appendChild(imgElement);
 
-        workInfo.appendChild(document.createElement("br"));
-        workInfo.appendChild(document.createElement("br"));
+        middleDiv.appendChild(document.createElement("br"));
+        middleDiv.appendChild(document.createElement("br"));
+    }
+
+    workInfo.appendChild(middleDiv);
+
+    // Set up bottom div (for extra info)
+
+    let bottomDiv = document.createElement("div");
+    if (!isMainElement) {
+        bottomDiv.className = "record_bottom";
     }
 
     if (record.artist) {
         let artistElement = document.createElement("span");
         artistElement.className = "info_artist";
         artistElement.innerText = record.artist;
-        workInfo.appendChild(artistElement);
+        bottomDiv.appendChild(artistElement);
     }
 
     if (record.artist && record.year) {
         let commaNode = document.createTextNode(", ");
         commaNode.innerText = ", ";
-        workInfo.appendChild(commaNode);
+        bottomDiv.appendChild(commaNode);
     }
 
     if (record.year) {
         let yearElement = document.createElement("span");
         yearElement.className = "info_year";
         yearElement.innerText = record.year;
-        workInfo.appendChild(yearElement);
+        bottomDiv.appendChild(yearElement);
     }
 
-    workInfo.appendChild(document.createElement("br"));
+    bottomDiv.appendChild(document.createElement("br"));
 
     if (record.medium) {
         let mediumElement = document.createElement("span");
         mediumElement.className = "info_medium";
         mediumElement.innerText = record.medium;
-        workInfo.appendChild(mediumElement);
+        bottomDiv.appendChild(mediumElement);
     }
 
-    workInfo.appendChild(document.createElement("br"));
-    workInfo.appendChild(document.createElement("br"));
+    bottomDiv.appendChild(document.createElement("br"));
+    bottomDiv.appendChild(document.createElement("br"));
 
     if (record.institution) {
         let institutionElement = document.createElement("span");
         institutionElement.className = "info_institution";
         institutionElement.innerText = record.institution;
-        workInfo.appendChild(institutionElement);
+        bottomDiv.appendChild(institutionElement);
     }
     if (record.collection) {
         let brElement = document.createElement("br");
-        workInfo.appendChild(brElement);
+        bottomDiv.appendChild(brElement);
 
         let collectionElement = document.createElement("span");
         collectionElement.className = "info_collection";
         collectionElement.innerText = record.collection;
-        workInfo.appendChild(collectionElement);
+        bottomDiv.appendChild(collectionElement);
     }
+
+    workInfo.appendChild(bottomDiv);
 
     let wrapper = null;
 
