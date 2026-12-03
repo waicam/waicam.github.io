@@ -245,6 +245,11 @@ select:focus {
     font-weight: bold;
 }
 
+.record_middle {
+    align-content: center;
+    height: 100%;
+}
+
 .imglarge {
     height: 50vh;
     max-width: 100%;
